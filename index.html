@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Займы — Подбор офферов</title>
+  <meta name="description" content="Подбор займов онлайн — быстрые займы на карту, до зарплаты.">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Подбор займов</h1>
+    <p>Выберите категорию:</p>
+    <select id="filter">
+      <option value="">Все</option>
+      <option value="quick">Быстрые</option>
+      <option value="card">На карту</option>
+    </select>
+
+    <div id="offers"></div>
+  </div>
+
+<script>
+/* Простой список офферов — редактируй здесь */
+const OFFERS = [
+  { id:1, title:"Займ экспресс", descr:"До 30 000 ₽ за 15 минут", affiliate:"https://partner.example.com/apply?offer=1", tag:"quick" },
+  { id:2, title:"На карту сразу", descr:"До 50 000 ₽ на карту", affiliate:"https://partner.example.com/apply?offer=2", tag:"card" }
+];
+
+function qParams(){
+  const q={};
+  location.search.slice(1).split('&').forEach(p=>{ if(!p) return; const [k,v]=p.split('='); q[decodeURIComponent(k)]=decodeURIComponent(v||''); });
+  return q;
+}
+const Q=qParams();
+const TG_UID = Q.tg_uid || '';
+const CAMPAIGN = Q.campaign || 'bot';
+
+// рендер офферов
+function render(filter=''){
+  const root = document.getElementById('offers');
+  root.innerHTML = '';
+  const arr = OFFERS.filter(o => !filter || o.tag === filter);
+  arr.forEach(o=>{
+    const div = document.createElement('div');
+    div.innerHTML = `<h3>${o.title}</h3><p>${o.descr}</p><button data-aff="${encodeURIComponent(o.affiliate)}" data-id="${o.id}">Оформить</button>`;
+    root.appendChild(div);
+  });
+}
+document.getElementById('filter').addEventListener('change', e=>render(e.target.value));
+document.addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-aff]');
+  if(!btn) return;
+  const aff = decodeURIComponent(btn.dataset.aff);
+  const clickid = Math.random().toString(36).slice(2,12);
+  try {
+    const url = new URL(aff);
+    url.searchParams.set('utm_source','telegram');
+    url.searchParams.set('utm_medium','bot');
+    url.searchParams.set('utm_campaign', CAMPAIGN);
+    if(TG_UID) url.searchParams.set('tg_uid', TG_UID);
+    url.searchParams.set('clickid', clickid);
+    window.open(url.toString(), '_blank');
+  } catch(err) {
+    // если affiliate - невалидный URL, просто откроем как есть
+    window.open(aff, '_blank');
+  }
+});
+
+render();
+</script>
+</body>
+</html>
